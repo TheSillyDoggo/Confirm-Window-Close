@@ -37,13 +37,13 @@ LRESULT CALLBACK CustomWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam
 		{
 			if (MessageBoxW(getWindowHandle(), L"Are you sure you want to quit?", L"Quit Game", MB_YESNO | MB_ICONWARNING) == IDYES)
 			{
-				utils::game::exit();
+				utils::game::exit(true);
 			}
 
 			return 0;
 		}
 
-		if (Loader::get()->getGameVersion() == "2.206")
+		if (Loader::get()->getGameVersion() >= "2.206")
 		{
 			alertPopup = createQuickPopup("Quit Game", "Are you sure you want to <cr>quit</c>?", "Cancel", "Yes", [](FLAlertLayer* alert, bool right)
 			{
@@ -51,7 +51,7 @@ LRESULT CALLBACK CustomWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam
 
 				if (right)
 				{
-					utils::game::exit();
+					utils::game::exit(true);
 				}
 			});
 		}
@@ -79,6 +79,17 @@ $on_mod(Loaded)
 
 class $modify (CCEGLView)
 {
+	#if GEODE_COMP_GD_VERSION >= 22070
+	void toggleFullScreen(bool fullscreen, bool borderless, bool fix)
+	{
+		CCEGLView::toggleFullScreen(fullscreen, borderless, fix);
+
+		Loader::get()->queueInMainThread([]{
+			refreshHWNDhook();
+		});
+	}
+	#endif
+	#if GEODE_COMP_GD_VERSION <= 2206
 	void toggleFullScreen(bool fullscreen, bool borderless)
 	{
 		CCEGLView::toggleFullScreen(fullscreen, borderless);
@@ -87,4 +98,5 @@ class $modify (CCEGLView)
 			refreshHWNDhook();
 		});
 	}
+	#endif
 };
